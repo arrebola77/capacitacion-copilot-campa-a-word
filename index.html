@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacitación Digital: Campañas con Copilot</title>
+    <style>
+        :root {
+            --primary: #0078d4;
+            --primary-hover: #005a9e;
+            --secondary: #323130;
+            --bg-body: #f3f2f1;
+            --bg-content: #ffffff;
+            --border-color: #edebe9;
+            --text-main: #201f1e;
+            --text-muted: #605e5c;
+            --success-bg: #dff6dd;
+            --success-border: #107c10;
+            --error-bg: #fde7e9;
+            --error-border: #a4262c;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            width: 100%;
+            max-width: 1024px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        ul, ol {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 220px;
+            background-color: var(--secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            color: var(--primary);
+            margin: 0 25px 30px;
+            text-align: left;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            border-left: 4px solid transparent;
+            color: white;
+            border-top: none; border-right: none; border-bottom: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .nav-link:hover {
+            background-color: #484644;
+        }
+
+        .nav-link.active {
+            background-color: #484644;
+            border-left-color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-body);
+        }
+
+        .section {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            background: var(--bg-body);
+            padding: 0 0 30px 0;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section > h1 {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+            font-size: 20px;
+            margin: 0 0 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* Bento Grid Wrapper */
+        .bento-grid-wrapper {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px;
+            padding: 0 30px;
+            grid-auto-rows: min-content;
+        }
+
+        /* Cards */
+        .bento-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .bento-card.bg-blue {
+            background: var(--primary);
+        }
+        
+        .bento-card.bg-blue h3, .bento-card.bg-blue h4, .bento-card.bg-blue p {
+            color: white;
+        }
+
+        /* Tables & Grids */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background-color: var(--bg-body);
+        }
+
+        /* Comparison Grid */
+        .comparison-grid {
+            display:flex;
+            flex-direction: column;
+            gap: 0;
+            border: 1px solid var(--border-color);
+            background: var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .comp-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr;
+            gap: 1px;
+            background: var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .comp-row:last-child {
+            border-bottom: none;
+        }
+
+        .comp-row > div {
+            background: white;
+            padding: 1.25rem;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .comp-header {
+            font-weight: 600;
+            background: var(--secondary) !important;
+            color: white !important;
+        }
+
+        .comp-title {
+            font-weight: 600;
+            background: #f3f2f1 !important;
+            display: flex;
+            align-items: center;
+        }
+
+        .comp-effective {
+            background-color: var(--success-bg) !important;
+            color: var(--success-border) !important;
+            border-left: 4px solid var(--success-border) !important;
+        }
+
+        .comp-ineffective {
+            background-color: var(--error-bg) !important;
+            color: var(--error-border) !important;
+            border-left: 4px solid var(--error-border) !important;
+        }
+
+        /* Notice Box */
+        .notice, .important {
+            background-color: #fff4ce;
+            border-left: 4px solid #d83b01;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .important {
+            background-color: #e1dfdd;
+            border-color: var(--secondary);
+        }
+
+        /* Images */
+        .step-img-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .step-img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Quiz */
+        .quiz-container {
+            grid-column: span 12;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .question:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .option-label:hover {
+            background: #f3f2f1;
+        }
+
+        .option-label input {
+            margin-right: 10px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+            text-align: center;
+            align-self: flex-start;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .correct-answer {
+            background-color: #eff6fc !important;
+            border-color: var(--primary) !important;
+        }
+
+        .wrong-answer {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error-border) !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: 100vh;
+                overflow: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 15px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            .sidebar h2 {
+                width: 100%;
+                margin: 0 0 10px 0;
+            }
+
+            .nav-link {
+                width: auto;
+                padding: 8px 15px;
+                margin-bottom: 0;
+                margin-right: 10px;
+            }
+
+            .bento-grid-wrapper {
+                display: flex;
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .comp-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .comp-header { display: none; }
+            .comp-title { background: var(--secondary) !important; color: white !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación -->
+    <nav class="sidebar">
+        <h2>Campañas con Copilot</h2>
+        <button class="nav-link active" onclick="showSection('sec-intro')">1. Introducción y Objetivos</button>
+        <button class="nav-link" onclick="showSection('sec-components')">2. Componentes Estructurales</button>
+        <button class="nav-link" onclick="showSection('sec-guide')">3. Guía Práctica</button>
+        <button class="nav-link" onclick="showSection('sec-quiz')">4. Evaluación Interactiva</button>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+        
+        <!-- Sección 1: Introducción y Objetivos -->
+        <section id="sec-intro" class="section active">
+            <h1>Crea un borrador de una breve campaña con Copilot en Word</h1>
+            
+            <div class="bento-grid-wrapper">
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h3>Introducción</h3>
+                    <p>A menudo, los profesionales de marketing necesitan crear breves de campaña que comuniquen claramente los planes de estrategia, objetivos y ejecución, y Copilot en Word puede ayudar a simplificar este proceso.</p>
+                    
+                    <div class="notice">
+                        <strong>Imagine esto:</strong> Se le ha pedido que escriba una breve campaña para un nuevo lanzamiento de producto. Sin embargo, la fecha límite es anterior a lo esperado. Necesita una manera de crear una breve descripción atractiva que se adapte a todos los requisitos de las partes interesadas, y debe hacerlo lo antes posible.
+                    </div>
+                    <p style="margin-bottom: 0;">Al final de este módulo, podrá usar Microsoft 365 Copilot y Copilot en Word para escribir una breve campaña completa en cuestión de minutos.</p>
+                </div>
+    
+                <div class="bento-card bg-blue" style="grid-column: span 12;">
+                    <h3 style="margin-bottom: 0;">Objetivos de Aprendizaje</h3>
+                </div>
+                
+                <div class="bento-card" style="grid-column: span 4;">
+                    <h4>📝 Redacción asisitida</h4>
+                    <p style="margin-bottom: 0;">Escriba una breve campaña completa con Copilot en Word.</p>
+                </div>
+                <div class="bento-card" style="grid-column: span 4;">
+                    <h4>🎯 Estructura sólida</h4>
+                    <p style="margin-bottom: 0;">Comprenda lo que entra en un breve resumen de campaña fuerte, incluidos los objetivos, la audiencia, la mensajería y cómo se mide el éxito.</p>
+                </div>
+                <div class="bento-card" style="grid-column: span 4;">
+                    <h4>🤖 Mejora con IA</h4>
+                    <p style="margin-bottom: 0;">Use Copilot para organizar y mejorar la escritura, como ajustar el tono, agregar detalles que faltan o extraer datos de otros documentos.</p>
+                </div>
+    
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h3>Estructura y Propósito</h3>
+                    <p><strong>¿Qué es una breve campaña?</strong></p>
+                    <p>Un breve documento de campaña es breve y estratégico que describe los objetivos, la audiencia, la mensajería y el plan de ejecución de una campaña de marketing. Alinea a las partes interesadas y guía las decisiones creativas y tácticas.</p>
+                    
+                    <p><strong>¿Por qué son importantes?</strong></p>
+                    <ul style="margin-bottom: 0;">
+                        <li><strong>Garantizan la claridad y la coherencia:</strong> Actúan como una "única fuente de verdad". Define la audiencia, los objetivos y la mensajería, por lo que los equipos no interpretan las cosas de forma diferente.</li>
+                        <li><strong>Aceleran la ejecución:</strong> Ayudan a cada equipo a trabajar de forma independiente sin necesidad de más aclaraciones u horas extra rehaciendo el trabajo.</li>
+                        <li><strong>Ayudan a medir el éxito:</strong> Al incluir objetivos específicos y medibles, permiten realizar un seguimiento del rendimiento en tiempo real.</li>
+                    </ul>
+                </div>
+    
+                <div class="bento-card" style="grid-column: span 6;">
+                    <p><strong>Un buen resumen de campaña es:</strong></p>
+                    <ul>
+                        <li><strong>Centrado en el público:</strong> Incluye una segmentación clara e información sobre a quién está destinada la campaña.</li>
+                        <li><strong>Orientado a objetivos:</strong> Define objetivos medibles (como aumentar los clientes potenciales o impulsar el conocimiento).</li>
+                        <li><strong>Controlado por mensajes:</strong> Contiene el mensaje clave o la propuesta de valor que se va a comunicar.</li>
+                        <li><strong>Específico del canal:</strong> Enumera dónde se ejecutará la campaña (correo electrónico, social, medios de pago).</li>
+                        <li><strong>Límite de tiempo:</strong> Incluye una escala de tiempo para el lanzamiento y la duración.</li>
+                        <li><strong>Colaborativo:</strong> Sirve como referencia compartida para los equipos.</li>
+                        <li><strong>Accionable:</strong> Proporciona suficiente detalle para guiar la ejecución sin necesidad de intervenir en exceso.</li>
+                    </ul>
+    
+                    <div class="notice" style="margin-bottom: 0; margin-top: 0;">
+                        <strong>Nota:</strong> A veces, las personas confunden una campaña breve con un plan de concepto creativo. Recuerde que los resúmenes de campaña se centran en los objetivos y la mensajería, mientras que los planes de concepto creativos se ocupan de la ejecución visual.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 2: Componentes Estructurales -->
+        <section id="sec-components" class="section">
+            <h1>Componentes Estructurales</h1>
+            <div class="bento-grid-wrapper">
+
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h3>Componentes Básicos</h3>
+                    <p>Analicemos los componentes básicos que conforman una campaña breve eficaz.</p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sección</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Objetivo de campaña</strong></td>
+                                    <td>¿Qué está intentando lograr? (por ejemplo: reconocimiento de marca, nuevos registros, generación de leads)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Audiencia objetivo</strong></td>
+                                    <td>¿A quién hablas? Incluya datos demográficos, psicográficos y puntos de dolor.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mensaje de clave</strong></td>
+                                    <td>¿Cuál es la idea principal o propuesta de valor?</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Canales</strong></td>
+                                    <td>¿Dónde se ejecutará la campaña? (ej: correo electrónico, redes sociales, medios de pago)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Escala de tiempo</strong></td>
+                                    <td>¿Cuándo se iniciará y durante cuánto tiempo?</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Presupuesto</strong></td>
+                                    <td>¿Qué recursos están disponibles?</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>KPI (Indicadores de rendimiento)</strong></td>
+                                    <td>¿Cómo se medirá el éxito? (tasa de clics, conversiones, costo por cliente potencial)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h3>Comparativa: Breve Efectivo vs. Ineficaz</h3>
+                    <p>Para ver esto en contexto, eche un vistazo a estos ejemplos de cada elemento. Observe cómo la información de campaña efectiva mantiene las cosas específicas y accionables.</p>
+
+                    <div class="comparison-grid">
+                        <div class="comp-row">
+                            <div class="comp-header">Elemento</div>
+                            <div class="comp-header">Breve de campaña efectiva ✓</div>
+                            <div class="comp-header">Breve de campaña ineficaz ✗</div>
+                        </div>
+                        <!-- Row 1 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Objetivo de campaña</div>
+                            <div class="comp-effective">Aumente los clientes potenciales calificados en 20% en Q4 a través de una campaña de correo electrónico dirigida.</div>
+                            <div class="comp-ineffective">Obtenga más atención para nuestro producto.</div>
+                        </div>
+                        <!-- Row 2 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Audiencia objetivo</div>
+                            <div class="comp-effective">Administradores de TI de nivel medio en empresas medianas de EE. UU., de entre 30 y 45 años, que evalúan migración a la nube.</div>
+                            <div class="comp-ineffective">Cualquier persona interesada en la tecnología.</div>
+                        </div>
+                        <!-- Row 3 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Mensaje de clave</div>
+                            <div class="comp-effective">Nuestra plataforma reduce el tiempo de migración en 40%, lo que ahorra semanas de trabajo a los equipos de TI.</div>
+                            <div class="comp-ineffective">Somos los mejores en el negocio.</div>
+                        </div>
+                        <!-- Row 4 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Canales</div>
+                            <div class="comp-effective">Serie de correo electrónico, anuncios de LinkedIn y documento técnico con restricciones.</div>
+                            <div class="comp-ineffective">Redes sociales y cosas así.</div>
+                        </div>
+                        <!-- Row 5 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Escala de tiempo</div>
+                            <div class="comp-effective">Lanzamiento: 1 de nov. Se ejecuta hasta el 15 de dic. Revisión del rendimiento: 20 de dic.</div>
+                            <div class="comp-ineffective">Lo antes posible.</div>
+                        </div>
+                        <!-- Row 6 -->
+                        <div class="comp-row">
+                            <div class="comp-title">Presupuesto</div>
+                            <div class="comp-effective">$25.000 asignados a través de medios de pago, producción creativa y asociaciones.</div>
+                            <div class="comp-ineffective">Lo averiguaremos más adelante.</div>
+                        </div>
+                        <!-- Row 7 -->
+                        <div class="comp-row">
+                            <div class="comp-title">KPI</div>
+                            <div class="comp-effective">CTR ≥ 3%, 500 descargas, 200 MQLs.</div>
+                            <div class="comp-ineffective">Haz que sea viral.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 3: Guía Práctica -->
+        <section id="sec-guide" class="section">
+            <h1>Guía Práctica de Copilot</h1>
+
+            <div class="bento-grid-wrapper">
+                <div class="bento-card" style="grid-column: span 12;">
+                    <p>Copilot en Word es un asistente con tecnología de IA que puede ayudar con muchas tareas de escritura, como generar, resumir, reescribir y refinar contenido.</p>
+                    
+                    <div class="important" style="margin-bottom: 0;">
+                        <strong>Importante:</strong> Para completar este ejercicio, se requiere una cuenta profesional/educativa, una suscripción a Microsoft 365 y una licencia de Copilot de Microsoft 365. Copilot puede extraer contexto de aplicaciones como Outlook y Teams.
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h3>Cómo puede ayudar Copilot</h3>
+                    <ul style="margin-bottom: 0;">
+                        <li><strong>A partir de cero:</strong> Preguntar a Copilot con un objetivo para generar un primer borrador.</li>
+                        <li><strong>Estructura de refinamiento:</strong> Organizar el contenido en secciones.</li>
+                        <li><strong>Mejora de la claridad:</strong> Simplificar idioma o ajustar tono.</li>
+                        <li><strong>Incorporación de datos:</strong> Extraer indicadores clave de otros documentos.</li>
+                    </ul>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h2>Escenario Práctico paso a paso</h2>
+                    <p style="margin-bottom: 0;">Usted es un vendedor que lanza una nueva aplicación de productividad para pequeños empresarios (aumentar registros 15% en 60 días, presupuesto de 20.000 USD). Veamos cómo estructurarlo con la IA.</p>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 1: Preparación del área de trabajo</h4>
+                    <p>Abra Microsoft Word. Asegúrese de que ha iniciado sesión con acceso a Microsoft 365 Copilot. Seleccione Copilot en la cinta o use el panel que aparece en el documento en blanco.</p>
+                    <div class="step-img-container">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgSUf5K-om_0US5yFjyOyCwb42tfzDL80DygLGMwbcIEPsCvtCCr__ZGd-Wc-5ZnNgxnZBDLjLhBTVMUVGowGQpjHAnvweGcXrFg80hODTCId3yOmeXGSpRWpTQNH6443cCGtSrBNORUXfa0wPKl8RA48mTyznoS4uK2-DapdxR-EiTw69sEofAMdeO1hXn/s589/01%20-%20Preparaci%C3%B3n%20del%20%C3%A1rea%20de%20trabajo.png" alt="Preparación del área de trabajo en Word">
+                    </div>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi759gZbouJ3juJhQhaiAu7cCO4M12Uzml8dvu3TwtF8HpO_gdTb_zRr4rdccr3RUenvM9wWPTwSBX_FKOTlf3oYKcbKSAIM2YenpP0tfcD2kipTG0jvHUA6MzqmyUI5ImLGyVuuhP1Vyng462jwNYAum71XkKs4_d05_-M-KAYlWi5YZQpmZabqMJomb1c/s589/02%20-Cuadro%20de%20Indicaci%C3%B3n%20de%20Copilot.gif" alt="Cuadro de Indicación de Copilot">
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 2: Configuración de la indicación</h4>
+                    <p>Ingrese los detalles específicos al cuadro de solicitud de Copilot usando lenguaje natural claro. Especifique público, canales, tono y presupuesto.</p>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiZhLwquijr-S5JynIEp3Qc42XmIwuRDlyRbPkELAL02aCEn8OifPF2eSUqCrkjMKY4BZqV5zfKXxMuzXq2YNOW9CSg_9QxWcMxx66dzmipOcTDaRcK6MboS7w8HvG-uvYOocAMMiF7p9LmcGYCZ_VDFydRPf7W8M5Y7fkbStV29YbyzGEYeutGikY6kFy9/s442/03%20Crea%20un%20brief%20de%20campa%C3%B1a%20para%20una%20nueva%20aplicaci%C3%B3n.png" alt="Carga de datos de la campaña en Copilot">
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 3: Conservar y Revisar</h4>
+                    <p>Cuando Copilot termine el borrador, elija "Mantenerlo" para aplicar el texto al documento. Si el contenido no agrada inicialmente, use "Regenerar".</p>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhZe_FqhSHjbwyqIFkVeFmy8b9iOU-EjD2YHkp3rtL_v_JTNecGXlIoM-KfiqyN6ryQ2gXQhVIYA9lzj9Jn3O4it5yhmFf-cARtTPJ_PMS-3RzcssQL1jAP_w7X6rDbZm5434wmVlNCIa24tJ3sns2bI3BxvvkFcq0T4Q6NIM_rxhx1FoS7nI8MJUwP8CL8/s442/04%20-%20mantenerlo.png" alt="Botón Mantenerlo de Copilot">
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 4: Reescritura de contenido específico</h4>
+                    <p>Resalte cualquier texto que necesite ajustes. Seleccione el ícono del lápiz en el margen y presione "Reescritura automática". Puede dar retroalimentación más exacta seleccionando "Qué quiere que cambie Copilot".</p>
+                    <div class="step-img-container">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjOleMoiH5rUkoWJ8NJfg6AGQyWYlDJqQvwu1DY99ySSHKOAvzcZJbNl1UQdz5O6HhUlCYkA1iixY5NFZVpv4Tf7zPM1Itm3RreN1oKbm_igt-axZ7gMR0Ai5CEiGq2j-c0wZRA8i2PIcvs-xehsU3__9KsuazjwSiVAdi87zt_MpxPEN_7lnLaE0YgjXy3/s589/05%20-%20Reescritura%20de%20contenido.gif" alt="Reescritura de contenido">
+                    </div>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCzgMQW87cEd99BXt1DEUvKY_KYSeR7LK4cs5zO9Fdy8k9s-YGfihY3doSbQtzTOp2iRfbTs5EYoGt-A1qWuTzTCxsg09ZEVFyD__6t73uV3SA2IDc8kLkZFIYmzYo2wbR0DUuCyfvfA_d5qf9003LoXnXkcAxebIja9gpsffT5WrNTBHcrfs63q2b35O1/s442/06%20-%20Qu%C3%A9%20quiere%20que%20Cambie%20Copilot.png" alt="Modificación de criterios">
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 5: Adición de contenido extra</h4>
+                    <p>Coloque el cursor donde desea añadir más datos y use lenguaje natural para instruir al asistente (ej. "Añadir sección de Elementos visuales clave con viñetas").</p>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwyjTVumfonbvpCjY4VyihnMv3E5ohqYDLs-v8ZlmE-zLSrOV66h0ytwdnMhpSkIK9N7KyugwiNTPHN7d83hAcHxpYXL1Kp8o9E7GgSN8wDgkeA3Ul8znBSWZxk6wgpEv6jVUEbp7Tjfie3tYSL-tEG1T0ya_xjrQ26nRbyCKJLVXTlyA8vEtc94u1WqC9/s589/07%20-%20Copilot%20integrar%C3%A1%20las%20solicitudes.gif" alt="Integración de solicitudes">
+                    </div>
+                </div>
+
+                <div class="bento-card" style="grid-column: span 6;">
+                    <h4>Paso 6: Aprovechar la Barra Lateral</h4>
+                    <p>Abra el panel lateral de Copilot para insertar imágenes, resumir correos relacionados, extraer datos de Teams o evaluar rápidamente la solidez del documento entero.</p>
+                    <div class="step-img-container" style="margin-bottom: 0;">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEizADEJEA6GNUOLlo7rjx6k7frZm4kHalh5dk4WLJEPTd0YdQ9D6I765iYlQ7JuNFkJ9BJXnCaifw1EG6nlMRKyxbsvl_B7C5wSmA_trVnfC88KqI4Ek4pGMvCrtudIs-xLcEbnkqO1cwfZkfKUD9jQ2_nabd7uAP7JeycRNR18aJkn72EEDWH9boAuwqSn/s442/09%20-%20Usar%20la%20barra%20lateral%20de%20Microsoft%20365%20Copilot.png" alt="Barra lateral de Microsoft 365 Copilot">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 4: Evaluación Interactiva (Quiz) -->
+        <section id="sec-quiz" class="section">
+            <h1>Evaluación Interactiva</h1>
+            
+            <div class="bento-grid-wrapper">
+                <div class="bento-card" style="grid-column: span 12;">
+                    <p style="margin-bottom: 0;">Comprueba tus conocimientos respondiendo las siguientes preguntas. Selecciona una única opción correcta por cada pregunta.</p>
+                </div>
+
+                <div class="bento-card quiz-container">
+                    <!-- Pregunta 1 -->
+                    <div class="question" id="q1-container">
+                        <div class="question-text">1. ¿Cuál es el propósito principal de una campaña breve?</div>
+                        <div class="options">
+                            <label class="option-label"><input type="radio" name="q1" value="A"> Para diseñar recursos visuales para una campaña</label>
+                            <label class="option-label"><input type="radio" name="q1" value="B"> Para alinear a las partes interesadas y guiar las decisiones de marketing</label>
+                            <label class="option-label"><input type="radio" name="q1" value="C"> Para escribir comunicados de prensa y entradas de blog</label>
+                            <label class="option-label"><input type="radio" name="q1" value="D"> Para administrar presupuestos y plazos de campaña</label>
+                        </div>
+                    </div>
+    
+                    <!-- Pregunta 2 -->
+                    <div class="question" id="q2-container">
+                        <div class="question-text">2. ¿Cómo puede Copilot en Word ayudar en la creación breve de campañas?</div>
+                        <div class="options">
+                            <label class="option-label"><input type="radio" name="q2" value="A"> Mediante la programación de fechas de lanzamiento de campaña</label>
+                            <label class="option-label"><input type="radio" name="q2" value="B"> Mediante la generación y refinación del contenido breve</label>
+                            <label class="option-label"><input type="radio" name="q2" value="C"> Mediante la aprobación de asignaciones presupuestarias</label>
+                            <label class="option-label"><input type="radio" name="q2" value="D"> Diseñando elementos visuales de campaña</label>
+                        </div>
+                    </div>
+    
+                    <!-- Pregunta 3 -->
+                    <div class="question" id="q3-container">
+                        <div class="question-text">3. ¿Qué describe la sección Canales de un resumen de campaña?</div>
+                        <div class="options">
+                            <label class="option-label"><input type="radio" name="q3" value="A"> Los miembros del equipo implicados</label>
+                            <label class="option-label"><input type="radio" name="q3" value="B"> Estilo visual de la campaña</label>
+                            <label class="option-label"><input type="radio" name="q3" value="C"> Dónde se ejecutará la campaña</label>
+                            <label class="option-label"><input type="radio" name="q3" value="D"> Tono de voz de la campaña</label>
+                        </div>
+                    </div>
+    
+                    <!-- Pregunta 4 -->
+                    <div class="question" id="q4-container">
+                        <div class="question-text">4. ¿Qué hace que una campaña sea breve accionable?</div>
+                        <div class="options">
+                            <label class="option-label"><input type="radio" name="q4" value="A"> Incluye objetivos imprecisos y escalas de tiempo flexibles</label>
+                            <label class="option-label"><input type="radio" name="q4" value="B"> Solo se centra en la ejecución creativa</label>
+                            <label class="option-label"><input type="radio" name="q4" value="C"> Proporciona suficiente detalle para guiar la ejecución sin microgestión</label>
+                            <label class="option-label"><input type="radio" name="q4" value="D"> Evita especificar canales e indicadores clave de rendimiento</label>
+                        </div>
+                    </div>
+    
+                    <!-- Pregunta 5 -->
+                    <div class="question" id="q5-container">
+                        <div class="question-text">5. ¿Cuál es un estilo de aviso recomendado al usar Copilot en Word?</div>
+                        <div class="options">
+                            <label class="option-label"><input type="radio" name="q5" value="A"> Usar frases genéricas como "hacer esto mejor"</label>
+                            <label class="option-label"><input type="radio" name="q5" value="B"> Sea específico, como "Organizar esto en secciones breves de campaña estándar".</label>
+                            <label class="option-label"><input type="radio" name="q5" value="C"> Pida a Copilot que escriba una novela</label>
+                            <label class="option-label"><input type="radio" name="q5" value="D"> Solicitar a Copilot que cambie las fuentes y los colores</label>
+                        </div>
+                    </div>
+    
+                    <button class="btn" onclick="evaluarQuiz()">Evaluar Respuestas</button>
+    
+                    <div id="quiz-feedback" class="feedback-box">
+                        <!-- Contenido generado dinámicamente vía JS -->
+                    </div>
+                </div>
+                
+                <div class="bento-card" style="grid-column: span 12;">
+                    <h3>Resumen del módulo</h3>
+                    <p style="margin-bottom: 0;">Crear un borrador de campaña alinea a su equipo e impulsa operaciones exitosas. Usar Copilot en Word para generar, refinar y estructurar este documento simplifica el proceso, reduce las idas y vueltas entre departamentos y produce un informe accionable más rápido, mejorando exponencialmente la ejecución final.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Lógica de navegación entre secciones
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            // Remover estado activo de los botones de navegación
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            // Mostrar la sección seleccionada
+            const sec = document.getElementById(sectionId);
+            sec.classList.add('active');
+            sec.scrollTop = 0; // scroll section wrapper to top in bento grid wrapper
+            
+            // Identificar y activar el botón correcto
+            const btnSelector = `button[onclick="showSection('${sectionId}')"]`;
+            document.querySelector(btnSelector).classList.add('active');
+            
+            // Mover scroll al top para navegadores que actúen visualmente sobre documento
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Lógica del Evaluador del Quiz (Claves correctas)
+        const correctAnswers = {
+            q1: 'B',
+            q2: 'B',
+            q3: 'C',
+            q4: 'C',
+            q5: 'B'
+        };
+
+        function evaluarQuiz() {
+            let score = 0;
+            const totalQuestions = Object.keys(correctAnswers).length;
+
+            // Iterar por cada pregunta configurada
+            for(let i = 1; i <= totalQuestions; i++) {
+                const qName = 'q' + i;
+                const selectedRadio = document.querySelector(`input[name="${qName}"]:checked`);
+                const allLabels = document.querySelectorAll(`input[name="${qName}"]`);
+                
+                // Reiniciar los estilos previos
+                allLabels.forEach(radio => {
+                    radio.parentElement.classList.remove('correct-answer', 'wrong-answer');
+                });
+
+                if (selectedRadio) {
+                    if (selectedRadio.value === correctAnswers[qName]) {
+                        // Respuesta correcta: Aumentar score, marcar en Verde
+                        score++;
+                        selectedRadio.parentElement.classList.add('correct-answer');
+                    } else {
+                        // Respuesta incorrecta: Marcar en Rojo
+                        selectedRadio.parentElement.classList.add('wrong-answer');
+                        // Resaltar la que sí era correcta en Verde
+                        const properRadio = document.querySelector(`input[name="${qName}"][value="${correctAnswers[qName]}"]`);
+                        if(properRadio) properRadio.parentElement.classList.add('correct-answer');
+                    }
+                } else {
+                    // Si no respondió, marcar la respuesta correcta en Verde para estudiar
+                    const properRadio = document.querySelector(`input[name="${qName}"][value="${correctAnswers[qName]}"]`);
+                    if(properRadio) properRadio.parentElement.classList.add('correct-answer');
+                }
+            }
+
+            // Desplegar el cuadro de feedback con base en el puntaje
+            const feedbackContainer = document.getElementById('quiz-feedback');
+            feedbackContainer.style.display = 'block';
+            
+            if (score === totalQuestions) {
+                feedbackContainer.style.backgroundColor = 'var(--success-bg)';
+                feedbackContainer.style.borderColor = 'var(--success-border)';
+                feedbackContainer.style.color = '#1b5e20';
+                feedbackContainer.innerHTML = `
+                    <h3 style="margin-bottom: 10px;">¡Desempeño Perfecto! (${score}/${totalQuestions})</h3>
+                    <p style="margin-bottom: 0;">Has dominado el aprovechamiento de Copilot en Word para definir estrategias de campaña.</p>`;
+            } else if (score >= 3) {
+                feedbackContainer.style.backgroundColor = '#fff4ce';
+                feedbackContainer.style.borderColor = '#d83b01';
+                feedbackContainer.style.color = '#d83b01';
+                feedbackContainer.innerHTML = `
+                    <h3 style="margin-bottom: 10px;">Buen intento (${score}/${totalQuestions})</h3>
+                    <p style="margin-bottom: 0;">Vas por buen camino, pero te sugerimos revisar la teoría de 'Componentes Estructurales' para consolidar tu conocimiento.</p>`;
+            } else {
+                feedbackContainer.style.backgroundColor = 'var(--error-bg)';
+                feedbackContainer.style.borderColor = 'var(--error-border)';
+                feedbackContainer.style.color = '#b71c1c';
+                feedbackContainer.innerHTML = `
+                    <h3 style="margin-bottom: 10px;">Sigue intentándolo (${score}/${totalQuestions})</h3>
+                    <p style="margin-bottom: 0;">Aún hay conceptos importantes por dominar. Te invitamos a leer de nuevo la Guía Práctica y reevaluar tu conocimiento.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
